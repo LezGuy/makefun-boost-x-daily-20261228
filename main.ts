@@ -34,6 +34,10 @@ function parsePostUrl(raw: unknown): PostRef {
   if (parts.length !== 3 || parts[1] !== "status" || !/^\d+$/.test(parts[2])) {
     throw new Error(`Post URL must look like https://x.com/<handle>/status/<id>: ${raw}`);
   }
+  // X handles are 1-15 characters: letters, digits and underscores only.
+  if (!/^[A-Za-z0-9_]{1,15}$/.test(parts[0])) {
+    throw new Error(`Post URL handle is not a valid X handle: ${raw}`);
+  }
   return { url: `https://x.com/${parts[0]}/status/${parts[2]}`, handle: parts[0], id: parts[2] };
 }
 
@@ -64,7 +68,7 @@ function main(): void {
     account: posts[0].handle,
     post_count: posts.length,
     posts: posts.map((p) => p.url),
-    note: "Each post quotes or directly replies to a different @makefunai pool post, carries make.fun or @makefunai plus a play code in its own words, and the same account likes each pool post answered.",
+    note: "Offline shape check only: this program validates the POSTS.json URL format, handle format, count, single account and uniqueness. It does not verify post content, quote/reply targets, play codes, public visibility or likes; those are checked by make.fun against X.",
   };
 
   mkdirSync(outputDir, { recursive: true });
